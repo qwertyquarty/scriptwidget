@@ -1,0 +1,66 @@
+name: Android APK
+
+on:
+  push:
+    branches: [ci/android-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feature/date-timezone
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install web studio dependencies
+        run: npm ci --prefix Web/studio
+
+      - name: Build shared JavaScript
+        run: node Android/scripts/build-shared-js.mjs
+
+      - name: Check generated runtime is committed
+        run: git diff --exit-code -- Android/core/src/main/assets/scriptwidget
+
+      - name: Build FOSS APK
+        run: ./gradlew :core:testDebugUnitTest :app:assembleFossRelease --console=plain
+        working-directory: Android
+
+      - name: Find APK
+        run: |
+          set -euo pipefail
+          apk="$(find "$GITHUB_WORKSPACE/Android/app/build/outputs/apk/foss" -name '*.apk' | head -n 1)"
+          test -n "$apk"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+          echo "TAG=android-date-timezone-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scriptwidget-android-apk
+          path: ${{ env.APK }}
+          if-no-files-found: error
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: ScriptWidget Android APK (date timezone)
+          body: |
+            Built from `feature/date-timezone` at `${{ env.SHA }}`.
+            This is a test APK with `<date timezone="...">` support.
+          files: ${{ env.APK }}
+          prerelease: true
+          target_commitish: feature/date-timezone
+          token: ${{ github.token }}
