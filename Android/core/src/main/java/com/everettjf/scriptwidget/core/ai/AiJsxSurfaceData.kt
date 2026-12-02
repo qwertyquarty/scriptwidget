@@ -31,7 +31,7 @@ tag zstack
 tag vgrid columns spacing alignment
 tag hgrid columns spacing alignment
 tag text text
-tag date date style=time|date|relative|offset|timer
+tag date date style=time|date|relative|offset|timer timezone
 tag image systemName name id url src ratio mode=fit|fill accentedRenderingMode
 tag gif file
 tag spacer minLength

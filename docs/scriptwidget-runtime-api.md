@@ -208,6 +208,7 @@ Display a formatted date.
 | `linkurl` | `url` | No | Widget deep link URL. |
 | `date` | `date|number` | Yes |  |
 | `style` | `enum` | No | Values: `time`, `date`, `relative`, `offset`, `timer` |
+| `timezone` | `string` | No | IANA time zone for time and date styles, such as Asia/Tokyo. Defaults to the device time zone. A time of now still ticks every minute. |
 
 ### `<Image>`
 

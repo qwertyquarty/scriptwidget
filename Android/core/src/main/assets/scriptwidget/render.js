@@ -628,7 +628,7 @@ var __swRenderBundle = (() => {
       hgrid: { state: "approximated", note: "Lazy grid tracks; cells are centered", props: { columns: s("fixed, flexible, adaptive"), alignment: a("Cells are centered"), spacing: s() } },
       vgrid: { state: "approximated", note: "Lazy grid tracks; cells are centered", props: { columns: s("fixed, flexible, adaptive"), alignment: a("Cells are centered"), spacing: s() } },
       text: { state: "supported", props: { ...fontProps(), font: s("SF metrics on Apple systems; fallback fonts elsewhere"), color: s(), alignment: s() } },
-      date: { state: "approximated", note: "Real clock like iPhone; English formats", props: { ...fontProps(), date: s("now, tomorrow, yesterday, start of today, +Nh, -Nd, or milliseconds"), style: a("English formats; timers do not tick"), font: s(), color: s(), alignment: s() } },
+      date: { state: "approximated", note: "Real clock like iPhone; English formats", props: { ...fontProps(), date: s("now, tomorrow, yesterday, start of today, +Nh, -Nd, or milliseconds"), style: a("English formats; timers do not tick"), timezone: s("IANA name; time and date styles use it"), font: s(), color: s(), alignment: s() } },
       image: { state: "approximated", note: "Package images render; SF Symbols use look-alike icons; remote URLs show placeholders", props: {
         systemName: a("Look-alike Lucide icon"),
         name: s("Needs the package image file"),
@@ -2808,7 +2808,10 @@ ${join(moved)}`;
     }
     function dateDescription(reader) {
       const { style, real, date } = resolveDate(reader);
-      return { style, target: date.getTime(), live: Math.abs(date.getTime() - real.getTime()) < 1e3 };
+      const description = { style, target: date.getTime(), live: Math.abs(date.getTime() - real.getTime()) < 1e3 };
+      const timezone = dateTimezone(reader);
+      if (timezone !== null) description.timezone = timezone;
+      return description;
     }
     function progressNode(reader) {
       const value = Math.max(reader.double("value") ?? 0, 0);
@@ -2835,6 +2838,16 @@ ${join(moved)}`;
       return new StackNode("v", children, { alignment: "start", spacing: () => label ? 4 : 0 });
     }
     const dateStyle = (reader) => ({ time: "time", date: "date", relative: "relative", offset: "offset", timer: "timer" })[reader.string("style") ?? "timer"] ?? "time";
+    function dateTimezone(reader) {
+      const name = reader.string("timezone");
+      if (name === null || name === "current") return null;
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: name }).format(0);
+        return name;
+      } catch {
+        return null;
+      }
+    }
     function resolveDate(reader) {
       const style = dateStyle(reader);
       const real = /* @__PURE__ */ new Date();
@@ -2868,8 +2881,9 @@ ${join(moved)}`;
         if (minutes2) return secs2 ? `${minutes2} min, ${secs2} sec` : `${minutes2} min`;
         return `${secs2} sec`;
       };
-      if (style === "time") return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-      if (style === "date") return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      const timeZone = dateTimezone(reader) ?? void 0;
+      if (style === "time") return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone });
+      if (style === "date") return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone });
       if (style === "relative") return parts(seconds);
       if (style === "offset") return `${seconds >= 0 ? "+" : "-"}${parts(seconds)}`;
       const total = Math.abs(seconds);

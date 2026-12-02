@@ -31,12 +31,17 @@ class ScriptWidgetElementTagDate {
         } else if let dateTimestamp = element.getPropDouble("date") {
             date = Date(timeIntervalSince1970: dateTimestamp / 1000.0)
         }
+        let timeZone = element.getPropString("timezone").flatMap { name in
+            name == "current" ? nil : TimeZone(identifier: name)
+        }
         
-        return AnyView(
-            Text(date ,style: dateStyle)
-                .modifier(ScriptWidgetAttributeTextModifier(element))
-                .modifier(ScriptWidgetAttributeGeneralModifier(element, context))
-        )
+        let view = Text(date ,style: dateStyle)
+            .modifier(ScriptWidgetAttributeTextModifier(element))
+            .modifier(ScriptWidgetAttributeGeneralModifier(element, context))
+        if let timeZone {
+            return AnyView(view.environment(\.timeZone, timeZone))
+        }
+        return AnyView(view)
     }
     
     static func getDate(dateName: String, now: Date = Date()) -> Date {

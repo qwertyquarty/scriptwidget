@@ -253,6 +253,9 @@ object WidgetUpdater {
             // Counts down to the target, then up from it, like Text(date, style: .timer).
             views.setChronometerCountDown(id, target > now)
             views.setChronometer(id, android.os.SystemClock.elapsedRealtime() + (target - now), null, true)
+        } else {
+            val zone = slot.description.optString("timezone")
+            if (zone.isNotEmpty() && zone != "current" && java.util.TimeZone.getAvailableIDs().contains(zone)) views.setString(id, "setTimeZone", zone)
         }
         return views
     }

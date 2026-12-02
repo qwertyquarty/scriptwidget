@@ -85,6 +85,7 @@ Applied by every tag except `spacer` (frame only) and `Fragment`, in this order:
 | `date` | `fontDesign` | supported | default, rounded, serif, monospaced |
 | `date` | `date` | supported | now, tomorrow, yesterday, start of today, +Nh, -Nd, or milliseconds |
 | `date` | `style` | approximated | English formats; timers do not tick |
+| `date` | `timezone` | supported | IANA name; time and date styles use it |
 | `date` | `font` | supported |  |
 | `date` | `color` | supported |  |
 | `date` | `alignment` | supported |  |

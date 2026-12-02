@@ -836,7 +836,10 @@ export async function renderWidget(treeJSON, {
   function dateDescription(reader) {
     const { style, real, date } = resolveDate(reader);
     // `live` is true when the text shows the current time rather than a fixed instant.
-    return { style, target: date.getTime(), live: Math.abs(date.getTime() - real.getTime()) < 1000 };
+    const description = { style, target: date.getTime(), live: Math.abs(date.getTime() - real.getTime()) < 1000 };
+    const timezone = dateTimezone(reader);
+    if (timezone !== null) description.timezone = timezone;
+    return description;
   }
 
   function progressNode(reader) {
@@ -870,6 +873,18 @@ export async function renderWidget(treeJSON, {
   // Text(date, style:) in English.
   const dateStyle = (reader) => ({ time: "time", date: "date", relative: "relative", offset: "offset", timer: "timer" }[reader.string("style") ?? "timer"] ?? "time");
 
+  /// An IANA zone for <date timezone>, or null for the device zone and invalid names.
+  function dateTimezone(reader) {
+    const name = reader.string("timezone");
+    if (name === null || name === "current") return null;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: name }).format(0);
+      return name;
+    } catch {
+      return null;
+    }
+  }
+
   /// The instant a <date> shows, and the clock it is measured against.
   function resolveDate(reader) {
     const style = dateStyle(reader);
@@ -902,8 +917,9 @@ export async function renderWidget(treeJSON, {
       if (minutes) return secs ? `${minutes} min, ${secs} sec` : `${minutes} min`;
       return `${secs} sec`;
     };
-    if (style === "time") return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-    if (style === "date") return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const timeZone = dateTimezone(reader) ?? undefined;
+    if (style === "time") return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone });
+    if (style === "date") return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone });
     if (style === "relative") return parts(seconds);
     if (style === "offset") return `${seconds >= 0 ? "+" : "-"}${parts(seconds)}`;
     const total = Math.abs(seconds);

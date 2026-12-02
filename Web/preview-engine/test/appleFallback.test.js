@@ -189,6 +189,19 @@ test("an unknown material role stays ignored, and the palette is not left behind
   assert.equal(parseColor("material.primary"), null);
 });
 
+test("<date timezone> uses an IANA zone and ignores an unknown name", async () => {
+  const date = (props) => JSON.stringify(node("date", { date: "now", style: "time", ...props }));
+  const local = await appleRender(date({}));
+  const tokyo = await appleRender(date({ timezone: "Asia/Tokyo" }));
+  const invalid = await appleRender(date({ timezone: "Not/AZone" }));
+  const shown = (rendered) => elements(rendered.element).map((item) => item.text).find((text) => /^\d{1,2}:\d{2} [AP]M$/.test(text ?? ""));
+  const description = (rendered) => JSON.parse(elements(rendered.element).find((item) => item.dataset?.swDate).dataset.swDate);
+  assert.equal(shown(tokyo), new Date(1767268800000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Tokyo" }));
+  assert.equal(description(tokyo).timezone, "Asia/Tokyo");
+  assert.equal(shown(invalid), shown(local));
+  assert.equal(description(invalid).timezone, undefined);
+});
+
 test("the Android-only templates render on the Apple preview", async () => {
   const templates = new URL("../../../Android/app/src/main/assets/Script.android/android/", import.meta.url);
   for (const name of ["Scrolling Checklist", "Wallpaper Colors"]) {

@@ -35,7 +35,7 @@ export const coverage = Object.freeze({
     hgrid: { state: "approximated", note: "Lazy grid tracks; cells are centered", props: { columns: s("fixed, flexible, adaptive"), alignment: a("Cells are centered"), spacing: s() } },
     vgrid: { state: "approximated", note: "Lazy grid tracks; cells are centered", props: { columns: s("fixed, flexible, adaptive"), alignment: a("Cells are centered"), spacing: s() } },
     text: { state: "supported", props: { ...fontProps(), font: s("SF metrics on Apple systems; fallback fonts elsewhere"), color: s(), alignment: s() } },
-    date: { state: "approximated", note: "Real clock like iPhone; English formats", props: { ...fontProps(), date: s("now, tomorrow, yesterday, start of today, +Nh, -Nd, or milliseconds"), style: a("English formats; timers do not tick"), font: s(), color: s(), alignment: s() } },
+    date: { state: "approximated", note: "Real clock like iPhone; English formats", props: { ...fontProps(), date: s("now, tomorrow, yesterday, start of today, +Nh, -Nd, or milliseconds"), style: a("English formats; timers do not tick"), timezone: s("IANA name; time and date styles use it"), font: s(), color: s(), alignment: s() } },
     image: { state: "approximated", note: "Package images render; SF Symbols use look-alike icons; remote URLs show placeholders", props: {
       systemName: a("Look-alike Lucide icon"), name: s("Needs the package image file"), id: s("Alias of name"), url: a("data: PNG/JPEG only; remote URLs are not loaded"),
       src: a("Alias of url"), ratio: s("With mode fit or fill"), mode: s(), font: s(), ...fontProps(), accentedRenderingMode: a("Accented mode is not emulated"),
