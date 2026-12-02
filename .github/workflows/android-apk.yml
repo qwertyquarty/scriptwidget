@@ -34,8 +34,8 @@ jobs:
       - name: Check generated runtime is committed
         run: git diff --exit-code -- Android/core/src/main/assets/scriptwidget
 
-      - name: Build FOSS APK
-        run: ./gradlew :core:testDebugUnitTest :app:assembleFossRelease --console=plain
+      - name: Build FOSS debug APK with test package name
+        run: ./gradlew :core:testDebugUnitTest :app:assembleFossDebug -PdevSuffix=.test --console=plain
         working-directory: Android
 
       - name: Find APK
@@ -44,22 +44,25 @@ jobs:
           apk="$(find "$GITHUB_WORKSPACE/Android/app/build/outputs/apk/foss" -name '*.apk' | head -n 1)"
           test -n "$apk"
           echo "APK=$apk" >> "$GITHUB_ENV"
-          echo "TAG=android-date-timezone-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "TAG=android-date-timezone-test-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           echo "SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: scriptwidget-android-apk
+          name: scriptwidget-android-test-apk
           path: ${{ env.APK }}
           if-no-files-found: error
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
-          name: ScriptWidget Android APK (date timezone)
+          name: ScriptWidget Android test APK (date timezone)
           body: |
             Built from `feature/date-timezone` at `${{ env.SHA }}`.
-            This is a test APK with `<date timezone="...">` support.
+
+            Package: `com.atomsprout.scriptwidget.test`
+
+            This installs beside the store app and leaves its data alone. It is a debug build with `<date timezone="...">` support.
           files: ${{ env.APK }}
           prerelease: true
           target_commitish: feature/date-timezone
